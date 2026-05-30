@@ -1,5 +1,5 @@
 import { describe, it, expect } from "@jest/globals";
-import { toScaledU64, toScaledU128, decodeLengthDelimited } from "../src/utils";
+import { toScaledU64, toScaledU128, decodeLengthDelimited, decodeHex } from "../src/utils";
 import Decimal from "decimal.js";
 import * as proto from "../src/gen/nord_pb";
 import { create } from "@bufbuild/protobuf";
@@ -141,5 +141,16 @@ describe("proto.Action encode-decode loop", () => {
     }
     assert_encdec(action_1);
     assert_encdec(action_2);
+  });
+});
+
+
+describe("decodeHex", () => {
+  it("rejects odd-length hex strings", () => {
+    expect(() => decodeHex("0xabc")).toThrow("Invalid hex string");
+  });
+
+  it("rejects non-hex characters", () => {
+    expect(() => decodeHex("0xzz")).toThrow("Invalid hex string");
   });
 });

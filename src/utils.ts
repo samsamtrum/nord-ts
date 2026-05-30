@@ -195,6 +195,9 @@ export function decodeLengthDelimited<T extends Message>(
 
 export function decodeHex(value: string): Uint8Array {
   const hex = value.startsWith("0x") ? value.slice(2) : value;
+  if (hex.length % 2 !== 0 || !/^[0-9a-fA-F]*$/.test(hex)) {
+    throw new Error("Invalid hex string");
+  }
   return Uint8Array.from(Buffer.from(hex, "hex"));
 }
 
@@ -219,11 +222,7 @@ export function keypairFromPrivateKey(
     if (!privateKey.startsWith("0x")) {
       return Keypair.fromSecretKey(bs58.decode(privateKey));
     }
-    const hex = privateKey.startsWith("0x") ? privateKey.slice(2) : privateKey;
-    const bytes = new Uint8Array(
-      hex.match(/.{1,2}/g)!.map((byte) => parseInt(byte, 16)),
-    );
-    return Keypair.fromSecretKey(bytes);
+    return Keypair.fromSecretKey(decodeHex(privateKey));
   }
   return Keypair.fromSecretKey(privateKey);
 }
